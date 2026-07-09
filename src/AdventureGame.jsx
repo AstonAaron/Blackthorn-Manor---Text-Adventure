@@ -8,10 +8,13 @@ import libraryImage from "../images/library.jpeg";
 import gardenImage from "../images/garden.jpg";
 import kitchenImage from "../images/kitchen.jpg";
 import outbackImage from "../images/outback.jpg";
-import bushesImage from "../images/bushes.jpeg";
+import bushesImage from "../images/bushes.webp";
 import secretRoomImage from "../images/secret room.webp";
 import cellarImage from "../images/cellar.jpeg";
 import vaultImage from "../images/vault.avif";
+import bearImage from "../images/bear.jpeg";
+import goblinImage from "../images/goblin.jpg";
+import ratImage from "../images/rat.avif";
 
 // ---------------------------------------------------------------------------
 // Game constants
@@ -32,7 +35,7 @@ function makeWorld() {
             outside: {
                 name: "Outside the Manor",
                 description:
-                    "You are outside the mannor. The door is unlocked. \nA path leads away from the house, where you came from.",
+                    "You are outside the large Manor. The door is unlocked. \nA path leads away from the house, where you came from.",
                 exits: { north: "foyer", south: "pathway" },
                 items: [],
                 enemy: null
@@ -40,7 +43,7 @@ function makeWorld() {
             pathway: {
                 name: "The Pathway",
                 description:
-                    "You are on a pathway leading away from the house. \nWhy are we here again?",
+                    "You are on a pathway leading away from the large Manor. \nWhy are we here again? \nOh right. the Manor. GO BACK",
                 exits: { north: "outside" },
                 items: [],
                 enemy: null
@@ -48,7 +51,7 @@ function makeWorld() {
             foyer: {
                 name: "The Foyer",
                 description:
-                    "You are in the foyer. Dust covers the floor. Doors lead east and west.",
+                    "You are in the foyer. Dust covers the floor. (gross) Doors lead east and west.",
                 exits: { south: "outside", east: "library", west: "kitchen" },
                 items: ["key"],
                 enemy: null
@@ -104,7 +107,7 @@ function makeWorld() {
             "secret room": {
                 name: "The Secret Room",
                 description:
-                    "You found a secret room filled with ancient markings ooo wonder if that will be relevent. However it's too dark in here to see much.",
+                    "You found a secret room filled with ancient markings. ooo wonder if that will be relevent. However it's too dark in here to see much.",
                 exits: { south: "library" },
                 items: [],
                 enemy: {
@@ -114,7 +117,7 @@ function makeWorld() {
                     attackPower: 8,
                     intro: "A screaming goblin guards the room! \nHe claims we broke into his house!",
                     deathMessage: null,
-                    playerDeathMessage: null
+                    playerDeathMessage: "You know. You probably deserved this. You died."
                 }
             },
             cellar: {
@@ -130,7 +133,7 @@ function makeWorld() {
                     attackPower: 5,
                     intro: "A giant rat hisses at you from the shadows!",
                     deathMessage: null,
-                    playerDeathMessage: null
+                    playerDeathMessage: "Really. The rat?"
                 }
             },
             vault: {
@@ -571,6 +574,12 @@ export default function AdventureGame() {
         vault: vaultImage
     };
 
+    const enemyImages = {
+        "Killer Bear": bearImage,
+        goblin: goblinImage,
+        "giant rat": ratImage
+    };
+
     useEffect(() => {
         if (logEndRef.current) {
             logEndRef.current.scrollIntoView({ block: "end" });
@@ -663,6 +672,14 @@ export default function AdventureGame() {
                     <div className="am-stage-empty">
                         <small>No image is available for {roomLabel}.</small>
                     </div>
+                )}
+
+                {enemyAlive && enemyImages[room.enemy.name] && (
+                    <img
+                        className="am-enemy-image"
+                        src={enemyImages[room.enemy.name]}
+                        alt={room.enemy.name}
+                    />
                 )}
 
                 <div className="am-vignette" />

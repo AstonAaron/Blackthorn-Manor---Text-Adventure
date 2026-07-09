@@ -37,13 +37,25 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     filter: saturate(0.9) contrast(1.02);
 }
 
 .am-stage-image.fit-contain {
     object-fit: contain;
     background: #0b0a0d;
+}
+
+.am-enemy-image {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 45%;
+    max-height: 40%;
+    object-fit: contain;
+    z-index: 10;
+    filter: saturate(0.9) contrast(1.02);
 }
 
 .am-stage-empty {
