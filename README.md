@@ -3,6 +3,8 @@
 A vanilla React + Vite project for the text adventure game, with a terminal-style
 command box, a health bar, and a per-room image slot.
 
+Your Goal is to collect the Tresure and Ruby. look carefully!
+
 ## Setup
 
 ```bash
