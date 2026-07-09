@@ -66,7 +66,7 @@ function makeWorld() {
             Garden: {
                 name: "The Garden",
                 description:
-                    "You are in a beautiful Garden. it is peaceful. \nApples are on the trees. They are irelevent. \nI just wanted to mention them so Tomas can get annoyed i wont let him pick them.",
+                    "You are in a beautiful Garden. it is peaceful.",
                 exits: { west: "library" },
                 items: ["potion"],
                 enemy: null
@@ -154,6 +154,32 @@ function makeWorld() {
             trapdoorUnlocked: false
         }
     };
+}
+
+// ---------------------------------------------------------------------------
+// Inventory helper functions
+// ---------------------------------------------------------------------------
+function hasItem(inventory, item) {
+    return inventory[item] && inventory[item] > 0;
+}
+
+function addItem(inventory, item) {
+    inventory[item] = (inventory[item] || 0) + 1;
+}
+
+function removeItem(inventory, item) {
+    if (inventory[item]) {
+        inventory[item]--;
+        if (inventory[item] <= 0) {
+            delete inventory[item];
+        }
+    }
+}
+
+function getInventoryArray(inventory) {
+    return Object.entries(inventory)
+        .filter(([_, count]) => count > 0)
+        .map(([item, count]) => (count > 1 ? `${item} x${count}` : item));
 }
 
 // ---------------------------------------------------------------------------
@@ -258,19 +284,19 @@ export default function AdventureGame() {
         }
 
         room.items = room.items.filter((i) => i !== item);
-        ctx.inventory.push(item);
+        addItem(ctx.inventory, item);
         pushLine(ctx, `You picked up the ${item}.`, "success");
 
         checkWin(ctx);
     }
 
     function dropItem(ctx, item) {
-        if (!ctx.inventory.includes(item)) {
+        if (!hasItem(ctx.inventory, item)) {
             pushLine(ctx, "You do not have that item.", "error");
             return;
         }
 
-        ctx.inventory = ctx.inventory.filter((i) => i !== item);
+        removeItem(ctx.inventory, item);
         world.rooms[ctx.currentRoom].items.push(item);
         pushLine(ctx, `You dropped the ${item}.`, "muted");
     }
@@ -278,7 +304,7 @@ export default function AdventureGame() {
     function getPlayerDamage(ctx) {
         let best = FISTS_DAMAGE;
         for (const [weapon, dmg] of Object.entries(WEAPONS)) {
-            if (ctx.inventory.includes(weapon) && dmg > best) best = dmg;
+            if (hasItem(ctx.inventory, weapon) && dmg > best) best = dmg;
         }
         const variance = randInt(-2, 3);
         return Math.max(1, best + variance);
@@ -413,7 +439,7 @@ export default function AdventureGame() {
     }
 
     function useItem(ctx, item) {
-        if (!ctx.inventory.includes(item)) {
+        if (!hasItem(ctx.inventory, item)) {
             pushLine(ctx, "You do not have that item.", "error");
             return;
         }
@@ -423,7 +449,7 @@ export default function AdventureGame() {
         if (item in HEALING_ITEMS) {
             const heal = HEALING_ITEMS[item];
             ctx.health = Math.min(PLAYER_MAX_HEALTH, ctx.health + heal);
-            ctx.inventory = ctx.inventory.filter((i) => i !== item);
+            removeItem(ctx.inventory, item);
             pushLine(ctx, `You use the ${item} and restore ${heal} health.`, "success");
             pushLine(ctx, `Health: ${ctx.health}/${PLAYER_MAX_HEALTH}`, "muted");
         } else {
@@ -472,7 +498,7 @@ export default function AdventureGame() {
     }
 
     function checkWin(ctx) {
-        if (ctx.inventory.includes("treasure") && ctx.inventory.includes("ruby")) {
+        if (hasItem(ctx.inventory, "treasure") && hasItem(ctx.inventory, "ruby")) {
             pushLine(ctx, "You collected the treasure and the ruby!", "success");
             pushLine(ctx, "You win!", "success");
             ctx.running = false;
@@ -509,11 +535,10 @@ export default function AdventureGame() {
             if (words.length < 2) pushLine(ctx, "Enter what code?", "error");
             else enterCode(ctx, words[1]);
         } else if (verb === "inventory") {
+            const items = getInventoryArray(ctx.inventory);
             pushLine(
                 ctx,
-                ctx.inventory.length
-                    ? "Inventory: " + ctx.inventory.join(", ")
-                    : "Your inventory is empty.",
+                items.length ? "Inventory: " + items.join(", ") : "Your inventory is empty.",
                 "muted"
             );
         } else if (verb === "status") {
@@ -534,7 +559,7 @@ export default function AdventureGame() {
         const ctx = {
             currentRoom: "outside",
             previousRoom: null,
-            inventory: [],
+            inventory: {},
             health: PLAYER_MAX_HEALTH,
             running: true,
             lines: []
@@ -590,7 +615,7 @@ export default function AdventureGame() {
         const ctx = {
             currentRoom: state.currentRoom,
             previousRoom: state.previousRoom,
-            inventory: [...state.inventory],
+            inventory: { ...state.inventory },
             health: state.health,
             running: state.running,
             lines: []
@@ -702,12 +727,12 @@ export default function AdventureGame() {
                     </div>
                 )}
 
-                {state.inventory.length > 0 && (
+                {Object.keys(state.inventory).length > 0 && (
                     <div className="am-inventory-strip">
-                        {state.inventory.map((item) => (
-                            <span className="am-chip" key={item}>
+                        {getInventoryArray(state.inventory).map((display) => (
+                            <span className="am-chip" key={display}>
                                 <Backpack size={11} />
-                                {item}
+                                {display}
                             </span>
                         ))}
                     </div>
